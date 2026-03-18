@@ -3,249 +3,259 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>SANGUE E ARENA - CLOUD</title>
+    <title>SISTEMA TORNEO - ROSA E SPADA PRO</title>
     <style>
-        :root { --blood: #8a0303; --bg: #0a0a0a; --gold: #d4af37; --text: #eee; }
-        body { background: var(--bg); color: var(--text); font-family: 'Segoe UI', sans-serif; margin: 0; padding: 15px; text-align: center; }
-        .container { background: #151515; border: 1px solid var(--blood); padding: 15px; border-radius: 8px; margin-bottom: 15px; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
-        h1 { color: var(--blood); text-transform: uppercase; font-size: 1.5rem; margin-bottom: 20px; text-shadow: 2px 2px #000; }
+        :root { --bg: #000000; --card: #111111; --text: #ffffff; --accent: #ffffff; --border: #333333; --success: #2ecc71; --danger: #ff4444; }
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
+        body { background: var(--bg); color: var(--text); padding: 15px; line-height: 1.5; }
         
-        /* Bar di Sincronizzazione */
-        .sync-bar { display: flex; gap: 10px; margin-bottom: 20px; }
-        .btn-sync { background: #222; color: var(--gold); border: 1px solid var(--gold); padding: 10px; flex: 1; font-weight: bold; border-radius: 5px; }
-        .btn-sync:active { background: var(--gold); color: #000; }
+        /* Header & Brand */
+        .header { text-align: center; padding: 20px 0; border-bottom: 1px solid var(--border); margin-bottom: 20px; }
+        .container { max-width: 600px; margin: 0 auto; background: var(--card); padding: 20px; border-radius: 4px; border: 1px solid var(--border); margin-bottom: 20px; }
+        .hidden { display: none !important; }
+        
+        /* Sync & Buttons */
+        .sync-bar { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5px; margin-bottom: 20px; }
+        .btn { background: #fff; color: #000; border: none; padding: 12px; font-weight: bold; cursor: pointer; text-transform: uppercase; font-size: 0.75rem; border-radius: 2px; }
+        .btn-outline { background: transparent; color: #fff; border: 1px solid #fff; }
+        .btn-danger { color: var(--danger); border-color: var(--danger); }
 
-        input, button { width: 100%; padding: 12px; margin: 8px 0; border-radius: 5px; box-sizing: border-box; font-size: 1rem; border: none; }
-        input { background: #222; border: 1px solid #444; color: #fff; }
-        button { background: var(--blood); color: white; font-weight: bold; cursor: pointer; text-transform: uppercase; }
+        /* Input professionali senza freccette */
+        input { background: #000; border: 1px solid var(--border); color: #fff; padding: 12px; width: 100%; margin-bottom: 10px; font-size: 1rem; border-radius: 2px; }
+        input::-webkit-outer-spin-button, input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+        input[type=number] { -moz-appearance: textfield; }
+
+        /* Pool Match Layout */
+        .pool-card { border: 1px solid var(--border); margin-bottom: 20px; border-radius: 4px; overflow: hidden; }
+        .pool-title { background: #fff; color: #000; padding: 10px; font-weight: bold; font-size: 0.8rem; letter-spacing: 1px; }
+        .match { padding: 20px 15px; border-bottom: 1px solid var(--border); }
+        .match-row { display: grid; grid-template-columns: 1fr 60px 20px 60px 1fr; align-items: center; text-align: center; gap: 8px; }
+        .score-in { background: #222; border: 1px solid #444; color: #fff; height: 50px; text-align: center; font-weight: bold; font-size: 1.4rem; }
         
-        .match-row { display: grid; grid-template-columns: 1fr 50px 10px 50px 1fr; align-items: center; gap: 5px; padding: 12px 0; border-bottom: 1px solid #333; }
-        .score-input { width: 45px !important; padding: 5px !important; text-align: center; margin: 0 !important; border-color: var(--blood); }
+        .penalty-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; font-size: 0.75rem; color: #888; }
+        .stat-group { display: flex; align-items: center; justify-content: center; gap: 8px; }
+        .p-in { width: 50px; background: #111; border: 1px solid #444; color: #fff; text-align: center; height: 35px; font-size: 1rem; }
+
+        /* Errore Doppi */
+        .double-error { color: var(--danger); font-size: 0.7rem; font-weight: bold; text-align: center; margin-top: 10px; text-transform: uppercase; border: 1px solid var(--danger); padding: 5px; }
+
+        /* Classifica */
+        table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.85rem; }
+        th { text-align: left; color: #666; padding: 8px; font-size: 0.7rem; text-transform: uppercase; }
+        td { padding: 10px 8px; border-top: 1px solid var(--border); }
+        .qual { color: var(--success); font-weight: bold; border-left: 3px solid var(--success); padding-left: 10px; }
+
+        /* Eliminatorie */
+        .elim-btn { background: #222; border: 1px solid #444; color: #fff; padding: 18px; width: 100%; margin: 5px 0; text-align: center; font-weight: bold; cursor: pointer; border-radius: 4px; }
+        .winner { background: #fff !important; color: #000 !important; border-color: #fff !important; }
         
-        .rank-table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.9rem; }
-        .rank-table th { background: #222; color: var(--gold); padding: 8px; }
-        .rank-table td { padding: 8px; border: 1px solid #333; }
-        .qualified-row { background: rgba(138, 3, 3, 0.3); border-left: 4px solid var(--gold); }
-        
-        .hidden { display: none; }
-        #status-msg { font-size: 0.8rem; color: var(--gold); height: 20px; margin-bottom: 10px; font-style: italic; }
+        .footer-nav { position: fixed; bottom: 0; left: 0; width: 100%; background: #000; border-top: 1px solid var(--border); padding: 15px; z-index: 100; box-shadow: 0 -5px 15px rgba(0,0,0,0.5); }
     </style>
 </head>
 <body>
 
-    <h1>☠️ Torneo  ☠️</h1>
-    
-    <div class="sync-bar">
-        <button class="btn-sync" onclick="saveToCloud()">💾 SALVA</button>
-        <button class="btn-sync" onclick="loadFromCloud()">🔄 CARICA</button>
+    <div class="header">
+        <h1 style="letter-spacing: 3px;">ROSA E SPADA</h1>
+        <p style="font-size: 0.6rem; color: #666; margin-top: 5px;">GESTIONALE PROFESSIONALE HEMA</p>
     </div>
-    <div id="status-msg">Pronto al comando.</div>
+
+    <div class="sync-bar">
+        <button class="btn btn-outline" onclick="save()">💾 SALVA</button>
+        <button class="btn btn-outline" onclick="load()">🔄 CARICA</button>
+        <button class="btn btn-outline btn-danger" onclick="resetCloud()">⚠️ RESET</button>
+    </div>
 
     <div id="phase0" class="container">
-        <h3>Settaggi</h3>
-        <label>Partecipanti che passano il turno:</label>
-        <input type="number" id="qualifiersPerGroup" value="2" min="1">
-        <button onclick="confirmConfig()">Imposta</button>
+        <p style="margin-bottom:12px; font-size:0.8rem; color: #888;">Quanti atleti passano per ogni girone?</p>
+        <input type="number" id="qCount" value="2">
+        <button class="btn" style="width:100%" onclick="setQualifiers()">Inizia Configurazione</button>
     </div>
 
     <div id="phase1" class="container hidden">
-        <h3>Ingresso Combattenti</h3>
-        <input type="text" id="playerName" placeholder="Nome...">
-        <button onclick="addPlayer()">Aggiungi</button>
-        <div id="playerList" style="text-align:left; margin-top:10px;"></div>
-        <button id="startBtn" class="hidden" style="background:var(--gold); color:#000;" onclick="generateGroups()">Crea Gironi</button>
+        <h3 style="font-size: 0.8rem; margin-bottom: 15px; color: #888;">ISCRIVI ATLETI</h3>
+        <input type="text" id="pName" placeholder="Nome Atleta..." onkeydown="if(event.keyCode==13) addPlayer()">
+        <button class="btn" style="width:100%; margin-bottom:15px;" onclick="addPlayer()">Aggiungi Atleta</button>
+        <div id="pList" style="font-size:0.9rem; margin-bottom:20px; text-align:left;"></div>
+        <button id="btnPools" class="btn btn-outline hidden" style="width:100%" onclick="initPools()">Genera Gironi Automatici</button>
     </div>
 
-    <div id="phase2" class="container hidden">
-        <h3>Classifiche Live</h3>
-        <div id="groupsContainer"></div>
-        <button style="background:var(--gold); color:#000;" onclick="startEliminations()">Fase Finale ☠️</button>
+    <div id="phase2" class="hidden" style="padding-bottom: 100px;">
+        <div id="poolsArea"></div>
+        <div class="footer-nav">
+            <button class="btn" style="width:100%; background:var(--success); color:#fff;" onclick="goEliminations()">Genera Tabellone Eliminatorie ➔</button>
+        </div>
     </div>
 
     <div id="phase3" class="container hidden">
-        <h3 id="bracketTitle">Scontri Diretti</h3>
-        <div id="bracketContainer"></div>
-        <button onclick="advanceRound()">Prossimo Turno</button>
+        <h3 style="font-size: 0.8rem; margin-bottom: 15px; color: #888;">TABELLONE DIRETTE</h3>
+        <div id="bracketArea"></div>
+        <button class="btn" style="width:100%; margin-top:20px;" onclick="nextElimRound()">Conferma Risultati Round</button>
     </div>
 
     <script>
-        // --- COSA DEVo FARE: Incolla l'URL del tuo Google Script tra le virgolette qui sotto ---
-        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwCMIB_0gDUc8SOXTaECqKIrq2ce1QmEUmIUjNWpfMnjXZDgNkOIVb0sJd2aGpY4QYFmg/exec"; 
+        // LINK GOOGLE APPS SCRIPT
+        const URL = "https://script.google.com/macros/s/AKfycbwCMIB_0gDUc8SOXTaECqKIrq2ce1QmEUmIUjNWpfMnjXZDgNkOIVb0sJd2aGpY4QYFmg/exec"; 
 
-        let players = [];
-        let winners = [];
-        let groups = [];
-        let qualifiersCount = 2;
-        let currentPhase = 'phase0';
+        let state = { players: [], groups: [], winners: [], semiLossers: [], qCount: 2, phase: 'phase0' };
 
-        function setStatus(msg) { document.getElementById('status-msg').innerText = msg; }
+        const _ = (id) => document.getElementById(id);
+        const show = (id) => { 
+            document.querySelectorAll('.container, #phase2').forEach(e => e.classList.add('hidden'));
+            _(id).classList.remove('hidden'); state.phase = id; window.scrollTo(0,0);
+        };
 
-        function saveToCloud() {
-    if (SCRIPT_URL.includes("INSERISCI")) return alert("Manca l'URL!");
-    setStatus("Salvataggio...");
-    
-    const data = { 
-        players, 
-        winners, 
-        groups, 
-        qualifiersCount, 
-        currentPhase 
-    };
-
-    // Usiamo un trucco: inviamo i dati come un modulo (form) invece che come JSON puro
-    // Questo aggira molti blocchi di sicurezza (CORS)
-    const form = new FormData();
-    form.append('data', JSON.stringify(data));
-
-    fetch(SCRIPT_URL, {
-        method: 'POST',
-        mode: 'no-cors', // QUESTA È LA CHIAVE: dice al browser di non bloccare la richiesta
-        body: JSON.stringify(data)
-    }).then(() => {
-        setStatus("Dati inviati! Controlla il foglio.");
-    }).catch(e => {
-        setStatus("Errore di connessione!");
-        console.error(e);
-    });
-}
-
-        async function loadFromCloud() {
-            if (SCRIPT_URL.includes("INSERISCI")) return alert("Manca l'URL di Google!");
-            setStatus("Recupero dati...");
+        // Funzioni Cloud
+        async function save() { 
             try {
-                const response = await fetch(SCRIPT_URL);
-                const data = await response.json();
-                if (data) {
-                    players = data.players; winners = data.winners; groups = data.groups;
-                    qualifiersCount = data.qualifiersCount; currentPhase = data.currentPhase;
-                    restoreUI();
-                    setStatus("Sincronizzazione completata!");
-                }
-            } catch (e) { setStatus("Nessun dato trovato."); }
+                await fetch(URL, { method: 'POST', mode: 'no-cors', body: JSON.stringify(state) }); 
+                alert("Dati sincronizzati sul foglio Google."); 
+            } catch(e) { alert("Errore connessione."); }
+        }
+        async function load() {
+            try { 
+                const r = await fetch(URL); 
+                const d = await r.json(); 
+                if(d.phase) { state = d; restore(); alert("Dati caricati."); } 
+            } catch(e) { alert("Nessun dato trovato."); }
+        }
+        async function resetCloud() { 
+            if(confirm("Vuoi resettare l'intero torneo dal Cloud?")) { 
+                await fetch(URL + "?action=reset"); 
+                location.reload(); 
+            } 
         }
 
-        function confirmConfig() {
-            qualifiersCount = parseInt(document.getElementById('qualifiersPerGroup').value);
-            showPhase('phase1');
-        }
+        // Gestione Torneo
+        function setQualifiers() { state.qCount = parseInt(_('qCount').value) || 2; show('phase1'); }
 
         function addPlayer() {
-            const name = document.getElementById('playerName').value.trim();
-            if (name) {
-                players.push(name);
-                renderPlayerList();
-                document.getElementById('playerName').value = "";
-                if (players.length >= 2) document.getElementById('startBtn').classList.remove('hidden');
-            }
+            const n = _('pName').value.trim();
+            if(n) { state.players.push(n); _('pName').value = ""; renderPlayers(); }
+        }
+        function renderPlayers() {
+            _('pList').innerHTML = state.players.map(p => `<div style="padding:10px; border-bottom:1px solid #222;">• ${p}</div>`).join('');
+            if(state.players.length >= 2) _('btnPools').classList.remove('hidden');
         }
 
-        function renderPlayerList() {
-            document.getElementById('playerList').innerHTML = players.map(p => `<div style="padding:8px; border-bottom:1px solid #333">⚔️ ${p}</div>`).join('');
+        function initPools() {
+            const s = [...state.players].sort(() => 0.5 - Math.random());
+            state.groups = [];
+            for (let i = 0; i < s.length; i += 4) { state.groups.push(s.slice(i, i + 4).map(n => ({name: n, pts: 0, v: 0}))); }
+            show('phase2'); renderPools();
         }
 
-        function generateGroups() {
-            const shuffled = [...players].sort(() => 0.5 - Math.random());
-            groups = [];
-            for (let i = 0; i < shuffled.length; i += 4) {
-                groups.push(shuffled.slice(i, i + 4).map(name => ({name, pts: 0})));
-            }
-            showPhase('phase2');
-            renderGroups();
+        function renderPools() {
+            _('poolsArea').innerHTML = state.groups.map((g, gi) => `
+                <div class="pool-card">
+                    <div class="pool-title">GIRONE ${gi+1}</div>
+                    ${renderMatches(g, gi)}
+                    <div style="padding:10px;"><table id="table-${gi}"></table></div>
+                </div>`).join('');
+            state.groups.forEach((_, gi) => calc(gi));
         }
 
-        function renderGroups() {
-            const container = document.getElementById('groupsContainer');
-            container.innerHTML = "";
-            groups.forEach((group, gIdx) => {
-                let html = `<div class="container"><h4>GIRONE ${gIdx + 1}</h4>`;
-                for (let j = 0; j < group.length; j++) {
-                    for (let k = j + 1; k < group.length; k++) {
-                        html += `<div class="match-row">
-                            <span>${group[j].name}</span>
-                            <input type="number" class="score-input" onchange="updateScores(${gIdx})" data-p1="${j}" data-p2="${k}">
-                            <span>-</span>
-                            <input type="number" class="score-input" onchange="updateScores(${gIdx})" data-p1="${j}" data-p2="${k}">
-                            <span>${group[k].name}</span>
-                        </div>`;
-                    }
-                }
-                html += `<table class="rank-table" id="rank-${gIdx}"></table></div>`;
-                container.innerHTML += html;
-                updateScores(gIdx);
-            });
-        }
-
-        function updateScores(gIdx) {
-            const group = groups[gIdx];
-            group.forEach(p => p.pts = 0);
-            const inputs = document.querySelectorAll(`#groupsContainer .container:nth-child(${gIdx+1}) .score-input`);
-            for (let i = 0; i < inputs.length; i += 2) {
-                const s1 = parseInt(inputs[i].value); const s2 = parseInt(inputs[i+1].value);
-                if (!isNaN(s1) && !isNaN(s2)) {
-                    if (s1 > s2) group[inputs[i].dataset.p1].pts += 3;
-                    else if (s2 > s1) group[inputs[i].dataset.p2].pts += 3;
-                    else { group[inputs[i].dataset.p1].pts += 1; group[inputs[i].dataset.p2].pts += 1; }
-                }
-            }
-            const sorted = [...group].sort((a, b) => b.pts - a.pts);
-            let table = `<tr><th>#</th><th>Nome</th><th>Pts</th></tr>`;
-            sorted.forEach((p, i) => {
-                table += `<tr class="${i < qualifiersCount ? 'qualified-row' : ''}"><td>${i+1}</td><td>${p.name}</td><td>${p.pts}</td></tr>`;
-            });
-            document.getElementById(`rank-${gIdx}`).innerHTML = table;
-        }
-
-        function startEliminations() {
-            winners = [];
-            groups.forEach(g => {
-                const s = [...g].sort((a,b) => b.pts - a.pts);
-                for(let i=0; i<qualifiersCount; i++) if(s[i]) winners.push(s[i].name);
-            });
-            showPhase('phase3');
-            setupBracket(winners);
-        }
-
-        function setupBracket(participants) {
-            const container = document.getElementById('bracketContainer');
-            container.innerHTML = "";
-            const currentRound = [...participants];
-            winners = []; 
-            for (let i = 0; i < currentRound.length; i += 2) {
-                if (currentRound[i+1]) {
-                    container.innerHTML += `<div class="match-row" style="grid-template-columns: 1fr 30px 1fr; margin:10px 0;">
-                        <button onclick="pickWinner(this, '${currentRound[i]}')">${currentRound[i]}</button>
-                        <span>VS</span>
-                        <button onclick="pickWinner(this, '${currentRound[i+1]}')">${currentRound[i+1]}</button>
+        function renderMatches(g, gi) {
+            let h = "";
+            for(let i=0; i<g.length; i++) {
+                for(let j=i+1; j<g.length; j++) {
+                    h += `<div class="match" data-gi="${gi}" data-p1="${i}" data-p2="${j}">
+                        <div class="match-row">
+                            <span style="font-size:0.75rem; font-weight:bold;">${g[i].name}</span>
+                            <input type="number" class="score-in s1" value="0" oninput="calc(${gi})">
+                            <span style="font-size:0.6rem; color:#666;">VS</span>
+                            <input type="number" class="score-in s2" value="0" oninput="calc(${gi})">
+                            <span style="font-size:0.75rem; font-weight:bold;">${g[j].name}</span>
+                        </div>
+                        <div class="penalty-row">
+                            <div class="stat-group">D <input type="number" class="p-in d1" value="0" oninput="calc(${gi})"> AL <input type="number" class="p-in al1" value="0" oninput="calc(${gi})"></div>
+                            <div class="stat-group">D <input type="number" class="p-in d2" value="0" oninput="calc(${gi})"> AL <input type="number" class="p-in al2" value="0" oninput="calc(${gi})"></div>
+                        </div>
+                        <div class="double-error hidden">⚠️ MATCH NULLO (3 DOPPI) - PERDITA DI ENTRAMBI ⚠️</div>
                     </div>`;
-                } else {
-                    winners.push(currentRound[i]);
-                    container.innerHTML += `<div style="padding:10px; color:var(--gold)">${currentRound[i]} passa.</div>`;
                 }
+            }
+            return h;
+        }
+
+        function calc(gi) {
+            const g = state.groups[gi]; g.forEach(p => { p.pts = 0; p.v = 0; });
+            document.querySelectorAll(`.match[data-gi="${gi}"]`).forEach(m => {
+                let s1 = parseInt(m.querySelector('.s1').value)||0, s2 = parseInt(m.querySelector('.s2').value)||0;
+                const d1 = parseInt(m.querySelector('.d1').value)||0, d2 = parseInt(m.querySelector('.d2').value)||0;
+                const al1 = parseInt(m.querySelector('.al1').value)||0, al2 = parseInt(m.querySelector('.al2').value)||0;
+                const err = m.querySelector('.double-error');
+
+                if(d1 >= 3 || d2 >= 3) {
+                    err.classList.remove('hidden');
+                } else {
+                    err.classList.add('hidden');
+                    let p1 = Math.floor(al1/3), p2 = Math.floor(al2/3);
+                    if(p1>0) { if(s1>=p1) s1-=p1; else { s2+=(p1-s1); s1=0; } }
+                    if(p2>0) { if(s2>=p2) s2-=p2; else { s1+=(p2-s2); s2=0; } }
+                    
+                    if(s1 > s2) { g[m.dataset.p1].pts+=3; g[m.dataset.p1].v++; }
+                    else if(s2 > s1) { g[m.dataset.p2].pts+=3; g[m.dataset.p2].v++; }
+                    else if(s1==s2 && s1>0) { g[m.dataset.p1].pts+=1; g[m.dataset.p2].pts+=1; }
+                }
+            });
+            const sorted = [...g].sort((a,b) => b.pts - a.pts || b.v - a.v);
+            _(`table-${gi}`).innerHTML = `<tr><th>ATLETA</th><th>V</th><th>PTS</th></tr>` + 
+                sorted.map((p,i) => `<tr class="${i < state.qCount ? 'qual' : ''}"><td>${p.name}</td><td>${p.v}</td><td>${p.pts}</td></tr>`).join('');
+        }
+
+        function goEliminations() {
+            state.winners = [];
+            state.groups.forEach(g => {
+                const s = [...g].sort((a,b) => b.pts - a.pts || b.v - a.v);
+                for(let i=0; i<state.qCount; i++) if(s[i]) state.winners.push(s[i].name);
+            });
+            show('phase3'); renderBracket(state.winners);
+        }
+
+        function renderBracket(parts) {
+            const area = _('bracketArea'); area.innerHTML = "";
+            const cur = [...parts]; if(cur.length > 2) state.semiLossers = [];
+            state.winners = [];
+            for(let i=0; i<cur.length; i+=2) {
+                if(cur[i+1]) {
+                    area.innerHTML += `
+                    <div class="match-elim" style="border:1px solid #333; padding:20px; margin-bottom:15px; border-radius:4px;">
+                        <button class="elim-btn" onclick="setW(this)">${cur[i]}</button>
+                        <div style="font-size:0.6rem; color:#444; margin:8px 0; font-weight:bold;">V S</div>
+                        <button class="elim-btn" onclick="setW(this)">${cur[i+1]}</button>
+                    </div>`;
+                } else { state.winners.push(cur[i]); area.innerHTML += `<div style="padding:20px; border:1px solid #333; margin-bottom:15px; color:#666;">${cur[i]} (Passa per Bye)</div>`; }
             }
         }
 
-        function pickWinner(btn, name) {
-            btn.parentElement.querySelectorAll('button').forEach(b => b.style.background = "#444");
-            btn.style.background = "green";
-            winners.push(name);
+        function setW(btn) {
+            btn.parentElement.querySelectorAll('button').forEach(b => b.classList.remove('winner'));
+            btn.classList.add('winner'); btn.dataset.win = "true";
         }
 
-        function advanceRound() {
-            if (winners.length === 1) { alert("VINCITORE: " + winners[0]); location.reload(); }
-            else if (winners.length === 0) alert("Scegli i vincitori!");
-            else setupBracket(winners);
+        function nextElimRound() {
+            const cards = document.querySelectorAll('.match-elim');
+            let nextR = [], currL = [], ok = true;
+            cards.forEach(c => {
+                const w = c.querySelector('.winner');
+                const l = Array.from(c.querySelectorAll('.elim-btn')).find(b => !b.classList.contains('winner'));
+                if(w) { nextR.push(w.innerText); currL.push(l.innerText); } else ok = false;
+            });
+            if(!ok) { alert("Assicura di aver selezionato i vincitori di tutti i match!"); return; }
+            if(cards.length === 2) state.semiLossers = currL;
+            state.winners = [...state.winners, ...nextR];
+            if(state.winners.length === 1) {
+                alert(`🏆 TORNEO CONCLUSO 🏆\n\n🥇 1° Posto: ${state.winners[0]}\n🥈 2° Posto: ${currL[0]}\n🥉 3° Posto: ${state.semiLossers.join(" / ")}`);
+                location.reload();
+            } else renderBracket(state.winners);
         }
 
-        function showPhase(phaseId) {
-            document.querySelectorAll('.container').forEach(c => c.classList.add('hidden'));
-            document.getElementById(phaseId).classList.remove('hidden');
-            currentPhase = phaseId;
-        }
-
-        function restoreUI() {
-            showPhase(currentPhase);
-            if (currentPhase === 'phase1') renderPlayerList();
-            if (currentPhase === 'phase2') renderGroups();
-            if (currentPhase === 'phase3') setupBracket(winners);
+        function restore() {
+            show(state.phase);
+            if(state.phase === 'phase1') renderPlayers();
+            if(state.phase === 'phase2') renderPools();
+            if(state.phase === 'phase3') renderBracket(state.winners);
         }
     </script>
+</body>
+</html>
